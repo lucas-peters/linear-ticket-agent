@@ -1,0 +1,30 @@
+# === Project-level ignores ===
+
+# Virtual environment
+.venv/
+venv/
+ENV/
+env/
+
+# OS / Editor
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Environment/secrets
+.env
+
+# -------------------------------
+# RAG — generated index artifacts
+# -------------------------------
+data/indices/
+-indices/
+*.faiss
+*.index
+
+# -------------------------------
+# Runtime / run artifacts
+# -------------------------------
+data/runs/
