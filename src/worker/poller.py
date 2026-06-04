@@ -17,7 +17,7 @@ try:
 except ImportError:
     yaml = None
 
-from pipeline import PipelineConfig, TicketPipeline
+from worker.pipeline import PipelineConfig, TicketPipeline  # noqa: E402
 
 STATE_FILE = "/opt/lucas-agent/data/state.json"
 

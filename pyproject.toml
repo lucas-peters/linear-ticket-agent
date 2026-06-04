@@ -1,16 +1,14 @@
 [project]
 name = "lucas-agent"
-version = "0.1.0"
-description = "Automated RAG + agentic planning pipeline for Linear tickets"
+version = "0.2.00"
+description = "Automated RAG + DCI planning pipeline for Linear tickets (webhook-driven)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "anthropic>=0.67.0",
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.30.0",
     "openai>=1.0.0",
     "tree-sitter>=0.20.0",
-    # tree-sitter-languages not yet on PyPI for 3.14; install manually if needed:
-    # pip install tree-sitter-languages
-
     "numpy>=1.24.0",
     "pydantic>=2.0.0",
     "pyyaml>=6.0",

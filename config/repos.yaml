@@ -1,31 +1,69 @@
-# Lucas Agent — repo routing + model configuration
+# Lucas Agent — multi-repo router + central configuration
+# Each router maps a Linear project to a local repo path.
+
 routers:
+  - name: "aii"
+    match:
+      project_name: "AII"                 # ← exact project name in Linear
+    repo_path: "/home/ubuntu/aii"
+    language: "typescript"
+    file_extensions: [".ts", ".tsx", ".js", ".jsx", ".py", ".go"]
+    exclude_dirs: ["node_modules", ".git", "__pycache__", ".next", "dist", "build", ".venv"]
+
+  - name: "athena"
+    match:
+      project_name: "Athena"
+    repo_path: "/home/ubuntu/athena"
+    language: "typescript"
+    file_extensions: [".ts", ".tsx", ".js", ".jsx", ".py", ".go"]
+    exclude_dirs: ["node_modules", ".git", "__pycache__", ".next", "dist", "build", ".venv"]
+
+  - name: "rhea"
+    match:
+      project_name: "Rhea"
+    repo_path: "/home/ubuntu/rhea"
+    language: "typescript"
+    file_extensions: [".ts", ".tsx", ".js", ".jsx", ".py", ".go"]
+    exclude_dirs: ["node_modules", ".git", "__pycache__", ".next", "dist", "build", ".venv"]
+
+  - name: "neptune"
+    match:
+      project_name: "Neptune"
+    repo_path: "/home/ubuntu/neptune"
+    language: "typescript"
+    file_extensions: [".ts", ".tsx", ".js", ".jsx", ".py", ".go"]
+    exclude_dirs: ["node_modules", ".git", "__pycache__", ".next", "dist", "build", ".venv"]
+
   - name: "juno"
     match:
-      team_key: "FUL"
-      issue_prefix: ["FRO"]
-      project_name: "JUNO"
-    repo_path: "/opt/intern-replacer/control/repos/juno"
+      project_name: "Juno"
+    repo_path: "/home/ubuntu/juno"
     language: "typescript"
     file_extensions: [".ts", ".tsx", ".js", ".jsx", ".py", ".go"]
     exclude_dirs: ["node_modules", ".git", "__pycache__", ".next", "dist", "build", ".venv"]
 
 default:
-  # Polling
-  poll_interval: 300
+  # ---------- Linear ----------
+  linear_api_key: ""                    # set in .env as LINEAR_API_KEY
+  linear_webhook_secret: ""             # set in .env (from Linear webhook settings)
   linear_team_key: "FRO"
 
-  # Local LLM endpoints (OpenAI-compatible)
+  # ---------- Server ----------
+  server_host: "0.0.0.0"
+  server_port: 8000
+
+  # ---------- LLM ----------
   planner_model: "stepfun-ai/Step-3.7-Flash-NVFP4"
   planner_base_url: "http://100.103.35.49:8000/v1"
   planner_api_key: "lm-studio"
 
+  # ---------- Embeddings ----------
   embedding_model: "Qwen/Qwen3-Embedding-0.6B"
   embedding_base_url: "http://100.103.35.49:8001/v1"
   embedding_api_key: "lm-studio"
 
-  # RAG / DCI parameters
+  # ---------- RAG / DCI ----------
   top_k: 12
   dci_hops: 1
-  indices_dir: "/opt/lucas-agent/data/indices"
-  runs_dir: "/opt/lucas-agent/data/runs"
+  indices_dir: "/home/ubuntu/lucas-agent/data/indices"
+  runs_dir:    "/home/ubuntu/lucas-agent/data/runs"

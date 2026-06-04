@@ -14,7 +14,8 @@ from typing import Any, Optional
 def _load_retriever():
     import importlib.util
     spec = importlib.util.spec_from_file_location(
-        "retriever", str(Path(__file__).parent.parent / "rag" / "retriever.py")
+        "retriever",
+        str(Path(__file__).parent.parent / "rag" / "retriever.py"),
     )
     mod = importlib.util.module_from_spec(spec)
     sys.modules["retriever"] = mod
@@ -123,7 +124,7 @@ class PlanningAgent:
         api_key: Optional[str] = None,
         model: str = "stepfun-ai/Step-3.7-Flash-NVFP4",
         base_url: str = "http://100.103.35.49:8000/v1",
-        runs_dir: str = "/opt/lucas-agent/data/runs",
+        runs_dir: str = "/home/ubuntu/lucas-agent/data/runs",
     ) -> None:
         self.retriever = retriever
         self.api_key = api_key or os.environ.get("LUCAS_API_KEY", "lm-studio")

@@ -1,10 +1,12 @@
-# === Project-level ignores ===
-
-# Virtual environment
+# === Runtime / generated artifacts ===
 .venv/
 venv/
 ENV/
 env/
+
+# Secrets
+.env
+.env.*
 
 # OS / Editor
 .DS_Store
@@ -13,18 +15,24 @@ env/
 .idea/
 .vscode/
 
-# Environment/secrets
-.env
+# === Python ===
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.mypy_cache/
+.ruff_cache/
+*.egg
 
-# -------------------------------
-# RAG — generated index artifacts
-# -------------------------------
+# === RAG — generated index artifacts (regenerated on demand) ===
 data/indices/
--indices/
 *.faiss
 *.index
 
-# -------------------------------
-# Runtime / run artifacts
-# -------------------------------
+# === Runtime / pipeline outputs ===
 data/runs/
+data/state.json
+
+# === Server ===
+*.log

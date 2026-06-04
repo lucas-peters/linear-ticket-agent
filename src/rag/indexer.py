@@ -106,9 +106,13 @@ class IndexerResult:
         d["chunks"] = [c.to_dict() for c in self.chunks]
         return d
 
-    def save(self) -> Path:
+    def save(self, indices_dir: str | Path | None = None) -> Path:
         self.created_at = __import__("datetime").datetime.now().isoformat()
-        idx_path = self.index_path
+        idx_path = (
+            Path(indices_dir) / f"{self.repo_hash}.json"
+            if indices_dir
+            else self.index_path
+        )
         idx_path.parent.mkdir(parents=True, exist_ok=True)
         # Serialize: convert numpy arrays to lists
         data = self.to_dict()
@@ -122,7 +126,7 @@ class IndexerResult:
 
     @property
     def index_path(self) -> Path:
-        return Path(f"/opt/lucas-agent/data/indices/{self.repo_hash}.json")
+        return Path(f"/home/ubuntu/lucas-agent/data/indices/{self.repo_hash}.json")
 
     @classmethod
     def load(cls, path: str | Path) -> IndexerResult:

@@ -36,7 +36,12 @@ class PipelineConfig:
     runs_dir: str = "/opt/lucas-agent/data/runs"
 
     @classmethod
-    def load(cls, path: str = "/opt/lucas-agent/config/repos.yaml") -> PipelineConfig:
+    def load(cls, path: str | None = None) -> PipelineConfig:
+        if path is None:
+            path = os.environ.get(
+                "LUCAS_CONFIG",
+                "/home/ubuntu/lucas-agent/config/repos.yaml",
+            )
         import yaml
         with open(path) as f:
             raw = yaml.safe_load(f)
@@ -126,11 +131,12 @@ class TicketPipeline:
         idx = index_repo(
             repo_path,
             indices_dir=self.config.indices_dir,
+            file_extensions=router.get("file_extensions"),
+            exclude_dirs=set(router.get("exclude_dirs", [])),
             force_reindex=False,
         )
         print(f"       -> {idx.chunk_count} chunks, {idx.file_count} files")
 
-        # Embed chunks if not already embedded
         embedded = sum(1 for c in idx.chunks if c.embedding is not None)
         if embedded == 0:
             print(f"       -> Embedding {idx.chunk_count} chunks...")
@@ -139,9 +145,11 @@ class TicketPipeline:
                 idx.chunks,
                 model=self.config.embedding_model,
                 base_url=self.config.embedding_base_url,
+                api_key=self.config.embedding_api_key,
             )
             idx.chunks = chunks
-            idx.save()
+            idx.save(indices_dir=self.config.indices_dir)
+            embedded = sum(1 for c in idx.chunks if c.embedding is not None)
             print(f"       -> Embedded {embedded}/{idx.chunk_count} chunks")
         else:
             print(f"       -> {embedded}/{idx.chunk_count} chunks already embedded")
