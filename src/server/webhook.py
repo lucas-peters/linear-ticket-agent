@@ -14,12 +14,16 @@ load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse
+from hmac import compare_digest
+import hashlib
+import hmac as hmac_mod
 
 from linear import LinearClient
+from logging_config import setup_logging  # noqa: E402
 from server.signature import verify_linear_signature  # noqa: E402
 from worker.pipeline import PipelineConfig, TicketPipeline  # noqa: E402
 
-logging.basicConfig(level=logging.INFO)
+setup_logging(level=os.environ.get("LUCAS_LOG_LEVEL", "INFO"))
 logger = logging.getLogger("lucas.server")
 app = FastAPI(title="Lucas Agent – Linear Webhook Server")
 
@@ -134,8 +138,8 @@ async def linear_webhook(request: Request):
     data   = payload.get("data") or {}
     logger.info("Webhook: action=%r type=%r", action, payload.get("type", ""))
 
-    # 3. Filter: we only care about issue create / update
-    if action not in ("create", "update"):
+    # 3. Filter: we only care about issue create
+    if action not in ("create"):
         logger.info("Ignoring action=%r", action)
         return JSONResponse({"status": "ignored", "action": action})
 
