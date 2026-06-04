@@ -1,5 +1,6 @@
 README.md
 pyproject.toml
+src/__init__.py
 src/linear/__init__.py
 src/lucas_agent.egg-info/PKG-INFO
 src/lucas_agent.egg-info/SOURCES.txt
@@ -8,8 +9,13 @@ src/lucas_agent.egg-info/requires.txt
 src/lucas_agent.egg-info/top_level.txt
 src/planner/agent.py
 src/rag/__init__.py
+src/rag/graph.py
+src/rag/graph_extractor.py
 src/rag/indexer.py
 src/rag/retriever.py
+src/server/__init__.py
+src/server/signature.py
+src/server/webhook.py
 src/worker/__init__.py
 src/worker/pipeline.py
 src/worker/poller.py

@@ -12,13 +12,13 @@ def verify_linear_signature(
 ) -> bool:
     """Return True if the webhook payload matches the Linear signature.
 
-    Linear sends ``X-Signature: sha256=<hex-digest>`` computed over the raw
-    request body using your webhook secret.
+    Linear sends ``X-Linear-Signature: <hex-digest>`` (plain HMAC-SHA256 hex,
+    no prefix) computed over the raw request body using your webhook secret.
     """
     if not secret:
         return False
 
-    expected = "sha256=" + hmac.new(
+    expected = hmac.new(
         secret.encode("utf-8"),
         raw_body,
         hashlib.sha256,

@@ -2,17 +2,9 @@
 # Each router maps a Linear project to a local repo path.
 
 routers:
-  - name: "aii"
-    match:
-      project_name: "AII"                 # ← exact project name in Linear
-    repo_path: "/home/ubuntu/aii"
-    language: "typescript"
-    file_extensions: [".ts", ".tsx", ".js", ".jsx", ".py", ".go"]
-    exclude_dirs: ["node_modules", ".git", "__pycache__", ".next", "dist", "build", ".venv"]
-
   - name: "athena"
     match:
-      project_name: "Athena"
+      project_name: "ATHENA"
     repo_path: "/home/ubuntu/athena"
     language: "typescript"
     file_extensions: [".ts", ".tsx", ".js", ".jsx", ".py", ".go"]
@@ -20,7 +12,7 @@ routers:
 
   - name: "rhea"
     match:
-      project_name: "Rhea"
+      project_name: "RHEA"
     repo_path: "/home/ubuntu/rhea"
     language: "typescript"
     file_extensions: [".ts", ".tsx", ".js", ".jsx", ".py", ".go"]
@@ -28,7 +20,7 @@ routers:
 
   - name: "neptune"
     match:
-      project_name: "Neptune"
+      project_name: "Home Website"
     repo_path: "/home/ubuntu/neptune"
     language: "typescript"
     file_extensions: [".ts", ".tsx", ".js", ".jsx", ".py", ".go"]
@@ -36,7 +28,7 @@ routers:
 
   - name: "juno"
     match:
-      project_name: "Juno"
+      project_name: "JUNO"
     repo_path: "/home/ubuntu/juno"
     language: "typescript"
     file_extensions: [".ts", ".tsx", ".js", ".jsx", ".py", ".go"]
@@ -44,9 +36,8 @@ routers:
 
 default:
   # ---------- Linear ----------
-  linear_api_key: ""                    # set in .env as LINEAR_API_KEY
-  linear_webhook_secret: ""             # set in .env (from Linear webhook settings)
   linear_team_key: "FRO"
+  # LINEAR_API_KEY and LINEAR_WEBHOOK_SECRET come from .env only
 
   # ---------- Server ----------
   server_host: "0.0.0.0"
@@ -55,12 +46,12 @@ default:
   # ---------- LLM ----------
   planner_model: "stepfun-ai/Step-3.7-Flash-NVFP4"
   planner_base_url: "http://100.103.35.49:8000/v1"
-  planner_api_key: "lm-studio"
+  # LUCAS_API_KEY comes from .env only
 
   # ---------- Embeddings ----------
   embedding_model: "Qwen/Qwen3-Embedding-0.6B"
   embedding_base_url: "http://100.103.35.49:8001/v1"
-  embedding_api_key: "lm-studio"
+  # LUCAS_API_KEY is shared for both LLM and embedding endpoints
 
   # ---------- RAG / DCI ----------
   top_k: 12

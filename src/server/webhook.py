@@ -8,6 +8,10 @@ import time
 import uuid
 from typing import Optional
 
+from pathlib import Path
+from dotenv import load_dotenv
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse
 
@@ -15,6 +19,7 @@ from linear import LinearClient
 from server.signature import verify_linear_signature  # noqa: E402
 from worker.pipeline import PipelineConfig, TicketPipeline  # noqa: E402
 
+logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("lucas.server")
 app = FastAPI(title="Lucas Agent – Linear Webhook Server")
 
@@ -107,11 +112,16 @@ async def linear_webhook(request: Request):
 
     # 1. Raw body & signature check
     raw_body = await request.body()
-    sig = request.headers.get("X-Signature", "")
+    sig = request.headers.get("linear-signature", "")
     secret = os.environ.get("LINEAR_WEBHOOK_SECRET", "")
 
     if not verify_linear_signature(raw_body, sig, secret):
-        logger.warning("Bad signature from %s", request.client)
+        logger.warning(
+            "Bad signature from %s | header='X-Linear-Signature'=%r | all_headers=%s",
+            request.client,
+            sig,
+            dict(request.headers),
+        )
         raise HTTPException(status_code=401, detail="Invalid signature")
 
     # 2. Parse
@@ -122,9 +132,11 @@ async def linear_webhook(request: Request):
 
     action = payload.get("action", "")
     data   = payload.get("data") or {}
+    logger.info("Webhook: action=%r type=%r", action, payload.get("type", ""))
 
     # 3. Filter: we only care about issue create / update
     if action not in ("create", "update"):
+        logger.info("Ignoring action=%r", action)
         return JSONResponse({"status": "ignored", "action": action})
 
     issue_id    = data.get("id", "")
@@ -137,6 +149,7 @@ async def linear_webhook(request: Request):
 
     # 4. Router
     router = _route(identifier, project_name, data)
+    logger.info("Routing %s (project=%r) -> router=%s", identifier, project_name, router["name"] if router else None)
     if not router:
         logger.warning("No router for %s (project=%s)", identifier, project_name)
         return JSONResponse({"status": "no_router", "issue": identifier})
