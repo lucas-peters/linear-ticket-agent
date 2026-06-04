@@ -1,15 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "=== Lucas Agent ==="
+echo "=== Linear Agent ==="
 echo ""
 echo "Usage:"
-echo "  ./scripts/run.sh once [TICKET]           Process a specific ticket (or poll for new)"
-echo "  ./scripts/run.sh poll [INTERVAL]         Continuous polling loop"
+echo "  ./scripts/run.sh server                  Start the FastAPI webhook server"
 echo "  ./scripts/run.sh index [REPO]            Force re-index a single repo path"
 echo "  ./scripts/run.sh embed-all [--force]     Index + embed all repos from repos.yaml"
-echo "  ./scripts/run.sh embed-all --repos aii   Index + embed specific repo(s) only"
-echo "  ./scripts/run.sh server                  Start the FastAPI webhook server"
 echo ""
 
 export LUCAS_CONFIG="${LUCAS_CONFIG:-/home/ubuntu/lucas-agent/config/repos.yaml}"
@@ -17,18 +14,14 @@ export PYTHONPATH="/home/ubuntu/lucas-agent/src"
 
 cd /home/ubuntu/lucas-agent
 
-case "${1:-once}" in
-  once)
-    TICKET="${2:-}"
-    if [ -n "$TICKET" ]; then
-      exec python3 -m src.worker.poller --ticket "$TICKET"
-    else
-      exec python3 -m src.worker.poller
-    fi
-    ;;
-  poll)
-    INTERVAL="${2:-300}"
-    exec python3 -m src.worker.poller --poll --interval "$INTERVAL"
+case "${1:-server}" in
+  server)
+    PORT="${2:-8000}"
+    echo "Starting webhook server on :$PORT"
+    exec python3 -m uvicorn src.server.webhook:app \
+        --host 127.0.0.1 \
+        --port "$PORT" \
+        --log-level info
     ;;
   index)
     REPO="${2:-/home/ubuntu/juno}"
@@ -42,16 +35,8 @@ print(f'Indexed {result.chunk_count} chunks from {result.repo_path}')
 "
     ;;
   embed-all)
-    shift  # Remove 'embed-all' from args
+    shift
     exec python3 scripts/embed_all.py "$@"
-    ;;
-  server)
-    PORT="${2:-8000}"
-    echo "Starting webhook server on :$PORT"
-    exec python3 -m uvicorn src.server.webhook:app \
-        --host 0.0.0.0 \
-        --port "$PORT" \
-        --log-level info
     ;;
   *)
     echo "Unknown command: $1"

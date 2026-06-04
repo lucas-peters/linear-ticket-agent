@@ -6,6 +6,8 @@ routers:
     match:
       project_name: "ATHENA"
     repo_path: "/home/ubuntu/athena"
+    branch: "dev"
+    github_repo: "aiidevops-ui/ATHENA-NEPTUNE-APP"
     language: "typescript"
     file_extensions: [".ts", ".tsx", ".js", ".jsx", ".py", ".go"]
     exclude_dirs: ["node_modules", ".git", "__pycache__", ".next", "dist", "build", ".venv"]
@@ -14,6 +16,8 @@ routers:
     match:
       project_name: "RHEA"
     repo_path: "/home/ubuntu/rhea"
+    branch: "staging"
+    github_repo: "aiidevops-ui/rhea"
     language: "typescript"
     file_extensions: [".ts", ".tsx", ".js", ".jsx", ".py", ".go"]
     exclude_dirs: ["node_modules", ".git", "__pycache__", ".next", "dist", "build", ".venv"]
@@ -22,6 +26,8 @@ routers:
     match:
       project_name: "Home Website"
     repo_path: "/home/ubuntu/neptune"
+    branch: "staging"
+    github_repo: "aiidevops-ui/neptune-main-website"
     language: "typescript"
     file_extensions: [".ts", ".tsx", ".js", ".jsx", ".py", ".go"]
     exclude_dirs: ["node_modules", ".git", "__pycache__", ".next", "dist", "build", ".venv"]
@@ -30,6 +36,8 @@ routers:
     match:
       project_name: "JUNO"
     repo_path: "/home/ubuntu/juno"
+    branch: "staging"
+    github_repo: "aiidevops-ui/juno-neptuneops-app"
     language: "typescript"
     file_extensions: [".ts", ".tsx", ".js", ".jsx", ".py", ".go"]
     exclude_dirs: ["node_modules", ".git", "__pycache__", ".next", "dist", "build", ".venv"]
@@ -52,6 +60,9 @@ default:
   embedding_model: "Qwen/Qwen3-Embedding-0.6B"
   embedding_base_url: "http://100.103.35.49:8001/v1"
   # LUCAS_API_KEY is shared for both LLM and embedding endpoints
+
+  # ---------- Planner mode ----------
+  planner_type: "agent_loop"  # "single_shot" (old) | "agent_loop" (new tool-use loop)
 
   # ---------- RAG / DCI ----------
   top_k: 12

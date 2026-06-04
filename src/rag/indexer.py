@@ -33,6 +33,9 @@ try:
 except ImportError:
     HAS_OPENAI = False
 
+import logging
+_log = logging.getLogger("linear-agent.indexer")
+
 
 # ------------------------------------------------------------------ #
 # Config                                                              #
@@ -355,6 +358,7 @@ def _fallback_chunk(content: str, file_path: str, lang: str) -> list[CodeChunk]:
 def index_repo(
     repo_path: str,
     *,
+    branch: str | None = None,
     indices_dir: str = "/opt/lucas-agent/data/indices",
     file_extensions: list[str] | None = None,
     exclude_dirs: set[str] | None = None,
@@ -376,15 +380,15 @@ def index_repo(
     if not repo.exists():
         raise FileNotFoundError(f"Repo not found: {repo}")
 
-    # Compute repo hash based on path + file mtimes
-    repo_hash = _compute_repo_hash(repo)
+    # Compute repo hash based on path + branch + file mtimes
+    repo_hash = _compute_repo_hash(repo, branch=branch)
 
     # Check for existing index
     idx_path = Path(indices_dir) / f"{repo_hash}.json"
     if idx_path.exists() and not force_reindex:
         existing = IndexerResult.load(str(idx_path))
         # TODO: check git HEAD hash for staleness
-        print(f"[indexer] Using cached index ({existing.chunk_count} chunks, {existing.file_count} files)")
+        _log.info("[indexer] Using cached index (%d chunks, %d files)", existing.chunk_count, existing.file_count)
         return existing
 
     if file_extensions is None:
@@ -408,7 +412,7 @@ def index_repo(
             else:
                 skipped.append(str(Path(root) / fname))
 
-    print(f"[indexer] Found {len(all_files)} source files to index")
+    _log.info("[indexer] Found %d source files to index", len(all_files))
 
     # Chunk all files
     chunks: list[CodeChunk] = []
@@ -420,7 +424,7 @@ def index_repo(
         try:
             content = abs_path.read_text(errors="replace")
         except Exception as e:
-            print(f"  [warn] Could not read {rel_path}: {e}")
+            _log.warning("[indexer] Could not read %s: %s", rel_path, e)
             skipped.append(rel_path)
             continue
 
@@ -432,13 +436,13 @@ def index_repo(
         chunks.extend(file_chunks)
         indexed_files.append(str(rel_path))
 
-    print(f"[indexer] Generated {len(chunks)} chunks from {len(indexed_files)} files")
+    _log.info("[indexer] Generated %d chunks from %d files", len(chunks), len(indexed_files))
 
     # Build dependency graph
     from .graph_extractor import build_dep_graph
-    print("[indexer] Building dependency graph...")
+    _log.info("[indexer] Building dependency graph...")
     dep_graph = build_dep_graph(str(repo), indexed_files)
-    print(f"[indexer] Graph: {len(dep_graph.nodes)} nodes, {len(dep_graph.edges)} edges")
+    _log.info("[indexer] Graph: %d nodes, %d edges", len(dep_graph.nodes), len(dep_graph.edges))
 
     # Save dep graph separately
     dep_graph_path = str(Path(indices_dir) / f"{repo_hash}_graph.json")
@@ -456,7 +460,7 @@ def index_repo(
         dep_graph_path=dep_graph_path,
     )
     result.save()
-    print(f"[indexer] Saved index to {idx_path}")
+    _log.info("[indexer] Saved index to %s", idx_path)
     return result
 
 
@@ -468,8 +472,8 @@ def _chunk_file(content: str, file_path: str, lang: str) -> list[CodeChunk]:
     return _fallback_chunk(content, file_path, lang)
 
 
-def _compute_repo_hash(repo: Path) -> str:
-    """Stable hash based on path + total file count + last mtime."""
+def _compute_repo_hash(repo: Path, branch: str | None = None) -> str:
+    """Stable hash based on path + branch + total file count + last mtime."""
     mtimes = []
     for f in repo.rglob("*"):
         if f.is_file() and ".git" not in str(f):
@@ -477,8 +481,24 @@ def _compute_repo_hash(repo: Path) -> str:
                 mtimes.append(str(f.stat().st_mtime))
             except OSError:
                 pass
-    sig = f"{repo}|{len(mtimes)}|{max(mtimes) if mtimes else 0}"
+    branch_hint = branch or _get_repo_branch(repo)
+    sig = f"{repo}|{branch_hint}|{len(mtimes)}|{max(mtimes) if mtimes else 0}"
     return hashlib.sha256(sig.encode()).hexdigest()[:16]
+
+
+def _get_repo_branch(repo: Path) -> str:
+    """Detect the current checked-out git branch for a repo."""
+    try:
+        import subprocess
+        out = subprocess.check_output(
+            ["git", "branch", "--show-current"],
+            cwd=repo,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        return out or "main"
+    except Exception:
+        return "main"
 
 
 # ------------------------------------------------------------------ #
@@ -505,9 +525,9 @@ def embed_chunks(
     if not to_embed:
         return chunks
 
-    print(f"[embed] Embedding {len(to_embed)} chunks via {base_url} (model={model})")
+    _log.info("[embed] Embedding %d chunks via %s (model=%s)", len(to_embed), base_url, model)
     if not HAS_OPENAI:
-        print("[embed] openai not installed, skipping embeddings")
+        _log.warning("[embed] openai not installed, skipping embeddings")
         return chunks
 
     client = _OpenAI(base_url=base_url, api_key=api_key)
@@ -526,13 +546,13 @@ def embed_chunks(
                 chunk.embedding = emb
                 embedded.append(chunk)
             if batch_start == 0 or (batch_start // batch_size) % 5 == 0:
-                print(f"  [embed] {batch_start + len(batch)}/{len(to_embed)}")
+                _log.info("[embed] %d/%d", batch_start + len(batch), len(to_embed))
         except Exception as e:
-            print(f"  [embed] Batch failed: {e}. Falling back to {inputs[0][:80]}...")
+            _log.warning("[embed] Batch failed: %s", e)
             # Mark as unembedded, continue
             for c in batch:
                 embedded.append(c)
         time.sleep(0.05)  # slight rate limit pause
 
-    print(f"[embed] Embedded {len(embedded)}/{len(to_embed)} chunks")
+    _log.info("[embed] Embedded %d/%d chunks", len(embedded), len(to_embed))
     return already + embedded

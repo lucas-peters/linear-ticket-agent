@@ -14,6 +14,8 @@ try:
 except ImportError:
     HAS_NUMPY = False
 
+import logging
+_log = logging.getLogger("linear-agent.retriever")
 from .indexer import IndexerResult, CodeChunk, HAS_OPENAI
 try:
     from openai import OpenAI as _OpenAI
@@ -130,7 +132,7 @@ class CodebaseRetriever:
                 return _np.array(emb, dtype=_np.float32)
             return emb
         except Exception as e:
-            print(f"[retriever] Query embed failed: {e}")
+            _log.warning("[retriever] Query embed failed: %s", e)
             dim = len(self._embedded_chunks[0].embedding) if self._embedded_chunks else 1024
             if HAS_NUMPY:
                 return _np.zeros(dim, dtype=_np.float32)
