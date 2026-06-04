@@ -1,6 +1,6 @@
-# Lucas Agent
+# Linear Ticket Agent
 
-Automated RAG + DCI planning pipeline for Linear tickets. When an issue is created or updated, lucas-agent receives it via webhook, retrieves the most relevant code from the right codebase, and posts a concrete implementation plan back as a Linear comment.
+Automated RAG + DCI planning pipeline for Linear tickets. When an issue is created or updated, linear-ticket-agent receives it via webhook, retrieves the most relevant code from the right codebase, and posts a concrete implementation plan back as a Linear comment.
 
 ## How it works — full request lifecycle
 
@@ -133,7 +133,7 @@ sudo tailscale funnel --bg --yes 8000
 ## Project structure
 
 ```
-lucas-agent/
+linear-ticket-agent/
 ├── config/
 │   └── repos.yaml              # Repo routing + non-secret config
 ├── src/
