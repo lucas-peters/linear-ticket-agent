@@ -1,0 +1,31 @@
+# Lucas Agent — repo routing + model configuration
+routers:
+  - name: "juno"
+    match:
+      team_key: "FUL"
+      issue_prefix: ["FRO"]
+      project_name: "JUNO"
+    repo_path: "/opt/intern-replacer/control/repos/juno"
+    language: "typescript"
+    file_extensions: [".ts", ".tsx", ".js", ".jsx", ".py", ".go"]
+    exclude_dirs: ["node_modules", ".git", "__pycache__", ".next", "dist", "build", ".venv"]
+
+default:
+  # Polling
+  poll_interval: 300
+  linear_team_key: "FRO"
+
+  # Local LLM endpoints (OpenAI-compatible)
+  planner_model: "stepfun-ai/Step-3.7-Flash-NVFP4"
+  planner_base_url: "http://100.103.35.49:8000/v1"
+  planner_api_key: "lm-studio"
+
+  embedding_model: "Qwen/Qwen3-Embedding-0.6B"
+  embedding_base_url: "http://100.103.35.49:8001/v1"
+  embedding_api_key: "lm-studio"
+
+  # RAG / DCI parameters
+  top_k: 12
+  dci_hops: 1
+  indices_dir: "/opt/lucas-agent/data/indices"
+  runs_dir: "/opt/lucas-agent/data/runs"

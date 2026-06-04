@@ -1,0 +1,31 @@
+{
+  "ticket_key": "BAC-10",
+  "ticket_title": "Read through Onspot Docs and Scope endpoints",
+  "ticket_url": "https://linear.app/neptune-ops/issue/BAC-10/read-through-onspot-docs-and-scope-endpoints",
+  "summary": "",
+  "files_to_change": [
+    {
+      "path": "docs/onspot-endpoint-scope.md",
+      "reason": "Create research documentation to inventory OnSpot UI requirements, map to API endpoints, and define S3 batch operation architecture"
+    }
+  ],
+  "implementation_steps": [
+    "Review OnSpot API documentation and cross-reference with existing code in campaignOptimizations.ts, bulkActions.ts, and campaign page components",
+    "Interview team members to identify current OnSpot UI usage patterns and pain points (1km grid limitations, batch operation needs)",
+    "Document S3 bucket requirements: ARN setup, data format schema, upload/download flows, and OnSpot write permissions",
+    "Create endpoint inventory matrix mapping UI features to required API calls, highlighting gaps vs. existing coverage",
+    "Define geospatial splitting logic for 1km grids and document as backend requirement"
+  ],
+  "risks": [
+    "OnSpot documentation may be incomplete or outdated, requiring direct engagement with their engineering team",
+    "S3 batch operations may introduce eventual consistency issues or latency for real-time UI updates",
+    "1km grid splitting may require complex geospatial processing that impacts API performance"
+  ],
+  "validation_steps": [
+    "Review scope document with product team and OnSpot engineering for accuracy",
+    "Validate S3 bucket permissions and data format with test upload/download using proposed ARN",
+    "Confirm endpoint coverage matrix against current OnSpot UI feature set"
+  ],
+  "questions": [],
+  "status": "ready"
+}

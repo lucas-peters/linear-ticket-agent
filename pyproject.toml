@@ -1,0 +1,30 @@
+[project]
+name = "lucas-agent"
+version = "0.1.0"
+description = "Automated RAG + agentic planning pipeline for Linear tickets"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=0.67.0",
+    "openai>=1.0.0",
+    "tree-sitter>=0.20.0",
+    # tree-sitter-languages not yet on PyPI for 3.14; install manually if needed:
+    # pip install tree-sitter-languages
+
+    "numpy>=1.24.0",
+    "pydantic>=2.0.0",
+    "pyyaml>=6.0",
+    "requests>=2.31.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0", "pytest-asyncio>=0.24.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
